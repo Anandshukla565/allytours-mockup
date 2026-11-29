@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AllyTours — Smart Cab Booking</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #dbeafe;
+    --dark: #0f172a;
+    --surface: #ffffff;
+    --bg: #f1f5f9;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --border: #e2e8f0;
+    --success: #059669;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -1px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 25px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.03);
+    --shadow-xl: 0 20px 50px -4px rgba(0,0,0,0.12);
+  }
+  [data-theme="dark"] {
+    --surface: #1e293b;
+    --bg: #0f172a;
+    --text: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+    --shadow-lg: 0 10px 25px -3px rgba(0,0,0,0.3);
+    --primary-light: #1e3a5f;
+  }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; transition: background 0.3s, color 0.3s; }
+
+  .navbar { background: var(--surface); border-bottom: 1px solid var(--border); height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(12px); transition: all 0.3s; }
+  .navbar .logo { display: flex; align-items: center; gap: 11px; font-size: 1.4rem; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+  .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, #2563eb, #7c3aed); border-radius: 11px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 1.2rem; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+  .nav-center { display: flex; align-items: center; gap: 4px; background: var(--bg); padding: 4px; border-radius: 12px; }
+  .nav-center a { padding: 8px 18px; border-radius: 9px; font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); transition: all 0.2s; }
+  .nav-center a:hover, .nav-center a.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); font-weight: 600; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .theme-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .theme-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+  .notif-btn { position: relative; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
+  .notif-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; border: 2px solid var(--surface); }
+  .nav-user { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 36px; height: 36px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+  .btn-logout { padding: 8px 18px; background: transparent; border: 1.5px solid var(--border); border-radius: 9px; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); transition: all 0.2s; }
+  .btn-logout:hover { background: var(--danger); color: white; border-color: var(--danger); }
+
+  .page { display: none; animation: pageIn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .page.active { display: block; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%); color: white; padding: 56px 24px 48px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -60px; right: -80px; width: 280px; height: 280px; background: radial-gradient(circle, rgba(124,58,237,0.3), transparent 70%); border-radius: 50%; }
+  .hero::after { content: ''; position: absolute; bottom: -40px; left: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(37,99,235,0.25), transparent 70%); border-radius: 50%; }
+  .hero-content { max-width: 1100px; margin: 0 auto; position: relative; z-index: 2; text-align: center; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 7px 16px; border-radius: 24px; font-size: 0.78rem; font-weight: 500; margin-bottom: 18px; backdrop-filter: blur(8px); }
+  .hero-badge .pulse { width: 7px; height: 7px; background: #10b981; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .hero h1 { font-size: 2.6rem; font-weight: 800; margin-bottom: 10px; letter-spacing: -1px; line-height: 1.1; }
+  .hero p { font-size: 1.05rem; opacity: 0.85; max-width: 480px; margin: 0 auto 28px; }
+  .hero-stats { display: flex; justify-content: center; gap: 32px; margin-top: 28px; }
+  .hero-stat { text-align: center; }
+  .hero-stat .num { font-size: 1.5rem; font-weight: 800; }
+  .hero-stat .lbl { font-size: 0.72rem; opacity: 0.7; margin-top: 2px; }
+
+  .search-section { max-width: 1100px; margin: -30px auto 0; padding: 0 24px; position: relative; z-index: 10; }
+  .search-card { background: var(--surface); border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow-xl); border: 1px solid var(--border); }
+  .search-row { display: flex; gap: 12px; align-items: stretch; }
+  .search-input-wrap { flex: 1; position: relative; }
+  .search-input-wrap .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; }
+  .search-input-wrap input { width: 100%; padding: 13px 14px 13px 42px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.92rem; background: var(--bg); color: var(--text); transition: all 0.2s; font-family: inherit; }
+  .search-input-wrap input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); background: var(--surface); }
+  .search-input-wrap .loc-icon { color: var(--success); }
+  .search-input-wrap .drop-icon { color: var(--danger); }
+  .search-divider { width: 2px; background: var(--border); border-radius: 1px; margin: 0 2px; position: relative; }
+  .search-divider::before { content: ''; position: absolute; top: 8px; left: -4px; width: 10px; height: 10px; background: var(--bg); border: 2px solid var(--border); border-radius: 50%; }
+  .search-divider::after { content: ''; position: absolute; bottom: 8px; left: -4px; width: 10px; height: 10px; background: var(--bg); border: 2px solid var(--border); border-radius: 50%; }
+  .btn-search { padding: 13px 32px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; border: none; border-radius: 12px; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+  .btn-search:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
+  .quick-locations { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .quick-loc { padding: 6px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; font-size: 0.78rem; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; }
+  .quick-loc:hover { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+
+  .section-header { max-width: 1100px; margin: 0 auto; padding: 36px 24px 0; display: flex; justify-content: space-between; align-items: end; }
+  .section-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.3px; }
+  .section-subtitle { font-size: 0.88rem; color: var(--text-secondary); margin-top: 3px; }
+  .see-all { font-size: 0.82rem; color: var(--primary); font-weight: 600; cursor: pointer; }
+
+  .promo-section { max-width: 1100px; margin: 20px auto 0; padding: 0 24px; }
+  .promo-banner { background: linear-gradient(135deg, #7c3aed, #2563eb); border-radius: 18px; padding: 28px 32px; color: white; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; box-shadow: 0 8px 30px rgba(37,99,235,0.25); }
+  .promo-banner::before { content: ''; position: absolute; top: -30px; right: -20px; width: 160px; height: 160px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+  .promo-banner::after { content: ''; position: absolute; bottom: -25px; right: 60px; width: 100px; height: 100px; background: rgba(255,255,255,0.05); border-radius: 50%; }
+  .promo-text h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; position: relative; }
+  .promo-text p { font-size: 0.85rem; opacity: 0.9; position: relative; }
+  .promo-code { background: rgba(255,255,255,0.15); backdrop-filter: blur(4px); border: 1px dashed rgba(255,255,255,0.4); padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; position: relative; cursor: pointer; }
+  .promo-code:hover { background: rgba(255,255,255,0.25); }
+
+  .cab-section { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  .cab-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .cab-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 16px; text-align: center; cursor: pointer; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; }
+  .cab-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+  .cab-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), #7c3aed); opacity: 0; transition: opacity 0.3s; }
+  .cab-card:hover::before { opacity: 1; }
+  .cab-card .badge { position: absolute; top: 12px; right: 12px; padding: 4px 10px; border-radius: 20px; font-size: 0.68rem; font-weight: 700; }
+  .badge-popular { background: #fef3c7; color: #92400e; }
+  .badge-new { background: #dbeafe; color: #1e40af; }
+  .badge-save { background: #d1fae5; color: #065f46; }
+  .cab-emoji { font-size: 2.8rem; margin-bottom: 10px; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1)); }
+  .cab-name { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .cab-type { font-size: 0.73rem; color: var(--text-secondary); margin-bottom: 10px; }
+  .cab-price { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-bottom: 2px; }
+  .cab-old-price { font-size: 0.75rem; color: var(--text-secondary); text-decoration: line-through; margin-bottom: 10px; }
+  .cab-rating { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.78rem; color: var(--warning); margin-bottom: 10px; font-weight: 600; }
+  .cab-card .book-btn { width: 100%; padding: 10px; background: linear-gradient(135deg, var(--primary), #7c3aed); color: white; border: none; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .cab-card .book-btn:hover { transform: scale(1.03); box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+
+  .quick-section { max-width: 1100px; margin: 0 auto; padding: 0 24px 28px; }
+  .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .quick-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: all 0.2s; }
+  .quick-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--primary); }
+  .quick-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+  .quick-card:nth-child(1) .quick-icon { background: #dbeafe; }
+  .quick-card:nth-child(2) .quick-icon { background: #fef3c7; }
+  .quick-card:nth-child(3) .quick-icon { background: #d1fae5; }
+  .quick-info .q-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 2px; }
+  .quick-info .q-sub { font-size: 0.75rem; color: var(--text-secondary); }
+
+  .student-section { max-width: 1100px; margin: 0 auto; padding: 0 24px 32px; }
+  .student-banner { background: linear-gradient(135deg, #78350f, #b45309); border-radius: 18px; padding: 28px; color: #fef3c7; position: relative; overflow: hidden; }
+  .student-banner::before { content: ''; position: absolute; top: -40px; right: -30px; width: 180px; height: 180px; background: rgba(255,255,255,0.06); border-radius: 50%; }
+  .student-banner h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; position: relative; }
+  .student-banner p { font-size: 0.88rem; opacity: 0.9; margin-bottom: 18px; position: relative; }
+  .student-packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; position: relative; }
+  .student-pack { background: rgba(255,255,255,0.1); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 18px; text-align: center; transition: all 0.2s; }
+  .student-pack:hover { background: rgba(255,255,255,0.18); transform: translateY(-3px); }
+  .student-pack .pack-icon { font-size: 2rem; margin-bottom: 8px; }
+  .student-pack .pack-name { font-weight: 700; font-size: 0.88rem; margin-bottom: 4px; }
+  .student-pack .pack-desc { font-size: 0.72rem; opacity: 0.8; margin-bottom: 8px; }
+  .student-pack .pack-price { font-size: 1.1rem; font-weight: 800; }
+  .student-pack .pack-old { font-size: 0.72rem; opacity: 0.6; text-decoration: line-through; margin-left: 6px; }
+  .btn-pack { margin-top: 10px; padding: 8px 20px; background: white; color: #78350f; border: none; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-pack:hover { transform: scale(1.05); }
+
+  .auth-wrap { min-height: calc(100vh - 68px); display: flex; align-items: center; justify-content: center; padding: 40px 24px; background: var(--bg); position: relative; overflow: hidden; }
+  .auth-wrap::before { content: ''; position: absolute; top: -100px; right: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(37,99,235,0.08), transparent 70%); border-radius: 50%; }
+  .auth-box { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 40px 32px; width: 100%; max-width: 440px; box-shadow: var(--shadow-lg); position: relative; }
+  .auth-box h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.5px; }
+  .auth-sub { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 22px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-group input, .form-group select { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: var(--bg); color: var(--text); transition: all 0.2s; font-family: inherit; }
+  .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); background: var(--surface); }
+  .btn-primary { display: block; width: 100%; padding: 13px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 8px; transition: all 0.2s; box-shadow: 0 4px 12px rgba(37,99,235,0.25); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
+  .role-toggle { display: flex; border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 16px; background: var(--bg); }
+  .role-toggle button { flex: 1; padding: 11px; border: none; background: transparent; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); transition: all 0.2s; }
+  .role-toggle button.active { background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; }
+  .auth-footer { text-align: center; margin-top: 18px; font-size: 0.85rem; color: var(--text-secondary); }
+  .auth-footer span { color: var(--primary); cursor: pointer; font-weight: 600; }
+  .driver-fields { display: none; animation: slideDown 0.25s ease; }
+  @keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 200px; } }
+  .error-msg { color: var(--danger); font-size: 0.78rem; margin-top: 4px; display: none; font-weight: 500; }
+
+  .booking-wrap { max-width: 600px; margin: 30px auto; padding: 0 24px; }
+  .booking-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px 24px; box-shadow: var(--shadow); }
+  .booking-card h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 18px; }
+  .selected-cab-display { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, var(--primary-light), #ede9fe); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+  .selected-cab-display .sc-emoji { font-size: 2rem; }
+  .selected-cab-display .sc-info { flex: 1; }
+  .selected-cab-display .sc-name { font-weight: 700; font-size: 0.95rem; }
+  .selected-cab-display .sc-type { font-size: 0.78rem; color: var(--text-secondary); }
+  .selected-cab-display .sc-price { font-weight: 800; color: var(--primary); font-size: 1rem; }
+  .price-breakdown { background: var(--bg); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 0.82rem; }
+  .price-breakdown .row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .price-breakdown .row.total { font-weight: 700; border-top: 1px solid var(--border); padding-top: 6px; margin-top: 6px; color: var(--primary); }
+  .btn-row { display: flex; gap: 10px; margin-top: 18px; }
+  .btn-row button { flex: 1; padding: 12px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; }
+  .btn-confirm { background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; box-shadow: 0 4px 12px rgba(37,99,235,0.25); }
+  .btn-confirm:hover { transform: translateY(-1px); }
+  .btn-cancel { background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); }
+  .btn-cancel:hover { background: var(--border); }
+
+  .confirm-wrap { max-width: 520px; margin: 30px auto; padding: 0 24px; }
+  .confirm-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 32px 24px; text-align: center; box-shadow: var(--shadow-lg); }
+  .confirm-anim { font-size: 4rem; margin-bottom: 12px; animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+  @keyframes bounceIn { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .confirm-card h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+  .confirm-sub { color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 16px; }
+  .confirm-details { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin: 14px 0; text-align: left; font-size: 0.9rem; }
+  .confirm-details .cd-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .confirm-details .cd-row:last-child { border-bottom: none; }
+  .confirm-details .cd-label { color: var(--text-secondary); font-size: 0.82rem; }
+  .confirm-details .cd-value { font-weight: 600; }
+  .searching-driver { display: flex; align-items: center; gap: 10px; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: 0.82rem; color: #78350f; }
+  .searching-driver .spinner { width: 16px; height: 16px; border: 2px solid #fcd34d; border-top-color: #78350f; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .history-wrap { max-width: 700px; margin: 24px auto; padding: 0 24px; }
+  .history-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .history-tab { padding: 8px 18px; border-radius: 8px 8px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; border: none; background: transparent; transition: all 0.2s; }
+  .history-tab.active { background: var(--primary); color: white; }
+  .history-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; box-shadow: var(--shadow-sm); }
+  .history-item:hover { box-shadow: var(--shadow); border-color: var(--primary); }
+  .history-item .h-left { display: flex; gap: 12px; align-items: center; }
+  .history-item .h-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .history-item .h-route { font-weight: 600; font-size: 0.88rem; }
+  .history-item .h-meta { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; }
+  .history-item .h-right { text-align: right; }
+  .history-item .h-price { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+
+  .driver-wrap { max-width: 700px; margin: 24px auto; padding: 0 24px; }
+  .driver-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+  .driver-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; box-shadow: var(--shadow-sm); }
+  .driver-stat-card .stat-num { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+  .driver-stat-card .stat-lbl { font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .driver-section-title { font-size: 0.95rem; font-weight: 700; margin: 20px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .live-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+  .request-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 12px; box-shadow: var(--shadow-sm); transition: all 0.2s; position: relative; overflow: hidden; }
+  .request-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--primary); }
+  .request-card.new-request::before { background: var(--danger); animation: blink 1s 3; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .request-card .r-top { display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px; }
+  .request-card .r-route { font-weight: 700; font-size: 0.9rem; }
+  .request-card .r-fare { font-weight: 800; color: var(--success); font-size: 1rem; }
+  .request-card .r-meta { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 3px; }
+  .request-card .r-timer { font-size: 0.78rem; color: var(--danger); font-weight: 600; margin-bottom: 10px; }
+  .btn-accept { background: var(--success); color: white; border: none; padding: 10px 22px; border-radius: 9px; cursor: pointer; font-size: 0.85rem; font-weight: 700; transition: all 0.2s; }
+  .btn-accept:hover { background: #047857; transform: scale(1.03); }
+  .btn-decline { background: transparent; color: var(--danger); border: 1.5px solid #fecaca; padding: 10px 22px; border-radius: 9px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
+  .btn-decline:hover { background: #fef2f2; }
+
+  .notif-panel { position: fixed; top: 68px; right: 20px; width: 360px; max-height: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-xl); z-index: 999; display: none; overflow: hidden; }
+  .notif-panel.show { display: block; animation: pageIn 0.2s ease; }
+  .notif-panel .np-header { padding: 14px 18px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; }
+  .notif-item { padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 0.82rem; cursor: pointer; transition: background 0.2s; }
+  .notif-item:hover { background: var(--bg); }
+  .notif-item.unread { border-left: 3px solid var(--primary); }
+  .notif-item .n-title { font-weight: 600; margin-bottom: 2px; }
+  .notif-item .n-time { font-size: 0.72rem; color: var(--text-secondary); }
+
+  @media (max-width: 900px) { .cab-grid { grid-template-columns: repeat(2, 1fr); } .quick-grid { grid-template-columns: 1fr; } .student-packs { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .cab-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 1.7rem; }
+    .search-row { flex-direction: column; }
+    .search-divider { display: none; }
+    .navbar { padding: 0 14px; }
+    .nav-center { display: none; }
+    .nav-user .btn-logout span { display: none; }
+    .promo-banner { flex-direction: column; gap: 14px; text-align: center; }
+    .driver-stats { grid-template-columns: 1fr; }
+    .hero-stats { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="logo">
+    <div class="logo-icon">A</div>
+    AllyTours
+  </div>
+  <div class="nav-center" id="nav-center">
+    <a href="#" class="active" onclick="showPage('home');return false;">Home</a>
+    <a href="#" onclick="showPage('student');return false;">Student</a>
+    <a href="#" onclick="showPage('history');return false;">My Rides</a>
+  </div>
+  <div class="nav-right">
+    <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+    <button class="notif-btn" onclick="toggleNotif()" id="notif-btn">
+      🔔<span class="notif-dot" id="notif-dot" style="display:none;"></span>
+    </button>
+    <div class="nav-user" id="nav-user" style="display:none;">
+      <div class="avatar" id="nav-avatar">U</div>
+      <button class="btn-logout" onclick="logout()"><span>Logout</span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="notif-panel" id="notif-panel">
+  <div class="np-header">Notifications <span style="color:var(--primary);cursor:pointer;" onclick="clearNotifs()">Clear all</span></div>
+  <div id="notif-list"></div>
+</div>
+
+<div class="page active" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="width:60px;height:60px;background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:16px;display:inline-flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:1.5rem;box-shadow:0 6px 20px rgba(37,99,235,0.3);">A</div>
+      </div>
+      <h2 style="text-align:center;">Welcome back</h2>
+      <p class="auth-sub" style="text-align:center;">Ujjain ↔ Omkareshwar Cab Booking</p>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com">
+        <div class="error-msg" id="err-login-email">Enter a valid email</div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password">
+        <div class="error-msg" id="err-login-password">Password required</div>
+      </div>
+      <div class="form-group">
+        <label>I am a</label>
+        <div class="role-toggle">
+          <button id="rt-user" class="active" onclick="setRole('user')">🧍 Passenger</button>
+          <button id="rt-driver" onclick="setRole('driver')">🚗 Driver</button>
+        </div>
+      </div>
+      <button class="btn-primary" id="btn-login" onclick="doLogin()">Login</button>
+      <div class="auth-footer">New here? <span onclick="showPage('signup')">Create an account</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-signup">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <h2 style="text-align:center;">Create Account</h2>
+      <p class="auth-sub" style="text-align:center;">Join AllyTours today</p>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="su-name" placeholder="Rahul Sharma">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="su-email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" id="su-phone" placeholder="9876543210">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="su-password" placeholder="Min 6 characters">
+      </div>
+      <div class="form-group">
+        <label>I am a</label>
+        <div class="role-toggle">
+          <button id="su-rt-user" class="active" onclick="setSuRole('user')">🧍 Passenger</button>
+          <button id="su-rt-driver" onclick="setSuRole('driver')">🚗 Driver</button>
+        </div>
+      </div>
+      <div class="driver-fields" id="driver-fields">
+        <div class="form-group">
+          <label>License Number</label>
+          <input type="text" id="su-license" placeholder="DL1234567890">
+        </div>
+        <div class="form-group">
+          <label>Vehicle Number</label>
+          <input type="text" id="su-vehicle" placeholder="MP12AB1234">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="doSignup()">Sign Up</button>
+      <div class="auth-footer">Already have an account? <span onclick="showPage('login')">Login</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge"><span class="pulse"></span> Live booking active — Ujjain ↔ Omkareshwar</div>
+      <h1>Your journey,<br>our priority</h1>
+      <p>Book cabs in seconds. Fixed fares. No surge pricing.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">2.4K+</div><div class="lbl">Rides completed</div></div>
+        <div class="hero-stat"><div class="num">4.8</div><div class="lbl">Avg rating</div></div>
+        <div class="hero-stat"><div class="num">24/7</div><div class="lbl">Available</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="search-section">
+    <div class="search-card">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="icon loc-icon">📍</span>
+          <input type="text" id="search-pickup" placeholder="Pickup location">
+        </div>
+        <div class="search-divider"></div>
+        <div class="search-input-wrap">
+          <span class="icon drop-icon">🏁</span>
+          <input type="text" id="search-drop" placeholder="Drop location">
+        </div>
+        <button class="btn-search" onclick="showPage('home');setTimeout(function(){document.querySelector('.cab-section').scrollIntoView({behavior:'smooth',block:'start'});},300);">Find Cabs →</button>
+      </div>
+      <div class="quick-locations">
+        <span class="quick-loc" onclick="document.getElementById('search-pickup').value='Ujjain Railway Station'">🚉 Ujjain Railway Stn</span>
+        <span class="quick-loc" onclick="document.getElementById('search-drop').value='Omkareshwar Temple'">🛕 Omkareshwar Temple</span>
+        <span class="quick-loc" onclick="document.getElementById('search-pickup').value='Ujjain Bus Stand'">🚌 Ujjain Bus Stand</span>
+        <span class="quick-loc" onclick="document.getElementById('search-drop').value='Ujjain Airport'">✈️ Ujjain Airport</span>
+        <span class="quick-loc" onclick="document.getElementById('search-pickup').value='Ram Ghat'">🚶 Ram Ghat</span>
+      </div>
+    </div>
+  </div>
+  <div class="promo-section">
+    <div class="promo-banner">
+      <div class="promo-text">
+        <h3>🎉 First Ride Free Up To ₹200</h3>
+        <p>Use code <strong>ALLY200</strong> on your first booking. Limited time offer!</p>
+      </div>
+      <div class="promo-code" onclick="navigator.clipboard?.writeText('ALLY200');alert('Code copied!');">ALLY200</div>
+    </div>
+  </div>
+  <div class="section-header">
+    <div>
+      <div class="section-title">Choose Your Cab</div>
+      <div class="section-subtitle">Ujjain ↔ Omkareshwar — best fares guaranteed</div>
+    </div>
+    <span class="see-all">See all →</span>
+  </div>
+  <div class="cab-section">
+    <div class="cab-grid">
+      <div class="cab-card" onclick="selectCab(1)">
+        <span class="badge badge-popular">Popular</span>
+        <span class="cab-emoji">🚗</span>
+        <div class="cab-name">Swift Dzire</div>
+        <div class="cab-type">Sedan • 4 seats • AC</div>
+        <div class="cab-rating">⭐ 4.8 (2.1K rides)</div>
+        <div class="cab-price">₹1,200</div>
+        <div class="cab-old-price">₹1,400</div>
+        <button class="book-btn">Book Now</button>
+      </div>
+      <div class="cab-card" onclick="selectCab(3)">
+        <span class="badge badge-save">Save ₹300</span>
+        <span class="cab-emoji">🚐</span>
+        <div class="cab-name">Maruti Ertiga</div>
+        <div class="cab-type">MUV • 6 seats • AC</div>
+        <div class="cab-rating">⭐ 4.7 (1.8K rides)</div>
+        <div class="cab-price">₹1,500</div>
+        <div class="cab-old-price">₹1,800</div>
+        <button class="book-btn">Book Now</button>
+      </div>
+      <div class="cab-card" onclick="selectCab(2)">
+        <span class="badge badge-new">Comfort</span>
+        <span class="cab-emoji">🚙</span>
+        <div class="cab-name">Toyota Innova</div>
+        <div class="cab-type">SUV • 7 seats • AC</div>
+        <div class="cab-rating">⭐ 4.9 (3.2K rides)</div>
+        <div class="cab-price">₹1,800</div>
+        <div class="cab-old-price">₹2,100</div>
+        <button class="book-btn">Book Now</button>
+      </div>
+      <div class="cab-card" onclick="selectCab(4)">
+        <span class="badge badge-new">Premium</span>
+        <span class="cab-emoji">🚕</span>
+        <div class="cab-name">Hyundai Creta</div>
+        <div class="cab-type">SUV • 5 seats • Luxury</div>
+        <div class="cab-rating">⭐ 4.9 (1.5K rides)</div>
+        <div class="cab-price">₹2,000</div>
+        <div class="cab-old-price">₹2,400</div>
+        <button class="book-btn">Book Now</button>
+      </div>
+    </div>
+  </div>
+  <div class="quick-section">
+    <div class="section-title" style="margin-bottom:14px;">Quick Options</div>
+    <div class="quick-grid">
+      <div class="quick-card" onclick="selectCab(0)">
+        <div class="quick-icon">📍</div>
+        <div class="quick-info"><div class="q-title">Local Ride</div><div class="q-sub">Within Ujjain city</div></div>
+      </div>
+      <div class="quick-card" onclick="showPage('student')">
+        <div class="quick-icon">🎓</div>
+        <div class="quick-info"><div class="q-title">Student Package</div><div class="q-sub">Extra 10% off with ID</div></div>
+      </div>
+      <div class="quick-card" onclick="alert('Round trip booking coming soon!')">
+        <div class="quick-icon">🔄</div>
+        <div class="quick-info"><div class="q-title">Round Trip</div><div class="q-sub">Ujjain ↔ Omkareshwar</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="student-section">
+    <div class="student-banner">
+      <h3>🎓 Student Department</h3>
+      <p>Exclusive discounts for students — Ujjain ↔ Omkareshwar</p>
+      <div class="student-packs">
+        <div class="student-pack">
+          <div class="pack-icon">🎫</div>
+          <div class="pack-name">Student Outstation</div>
+          <div class="pack-desc">One way • Show student ID at pickup</div>
+          <div class="pack-price">₹999 <span class="pack-old">₹1,200</span></div>
+          <button class="btn-pack" onclick="selectStudentCab(1)">Book Now</button>
+        </div>
+        <div class="student-pack">
+          <div class="pack-icon">💫</div>
+          <div class="pack-name">Student Round Trip</div>
+          <div class="pack-desc">Both ways included • Save 25%</div>
+          <div class="pack-price">₹1,799 <span class="pack-old">₹2,400</span></div>
+          <button class="btn-pack" onclick="selectStudentCab(2)">Book Now</button>
+        </div>
+        <div class="student-pack">
+          <div class="pack-icon">👥</div>
+          <div class="pack-name">Group Travel</div>
+          <div class="pack-desc">4–6 students • Innova Crysta</div>
+          <div class="pack-price">₹400<span style="font-size:0.7rem;opacity:0.7;">/person</span></div>
+          <button class="btn-pack" onclick="selectStudentCab(3)">Book Now</button>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,0.1);border:1px dashed rgba(255,255,255,0.3);border-radius:10px;padding:10px 14px;margin-top:16px;font-size:0.8rem;text-align:center;position:relative;">
+        💡 Use student email (.edu) at signup for auto-discount on all rides
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-booking">
+  <div class="booking-wrap">
+    <div class="booking-card">
+      <h2>Complete Your Booking</h2>
+      <div class="selected-cab-display">
+        <div class="sc-emoji" id="sc-emoji">🚗</div>
+        <div class="sc-info">
+          <div class="sc-name" id="sc-name">Swift Dzire</div>
+          <div class="sc-type" id="sc-type">Sedan • 4 seats • AC</div>
+        </div>
+        <div class="sc-price" id="sc-price">₹1,200</div>
+      </div>
+      <div class="form-group">
+        <label>Pickup Location</label>
+        <input type="text" id="b-pickup" placeholder="e.g. Ujjain Railway Station">
+      </div>
+      <div class="form-group">
+        <label>Drop Location</label>
+        <input type="text" id="b-drop" placeholder="e.g. Omkareshwar Temple">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label>Ride Type</label>
+          <select id="b-type">
+            <option value="outstation">Outstation</option>
+            <option value="local">Local — Ujjain</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date & Time</label>
+          <input type="datetime-local" id="b-date">
+        </div>
+      </div>
+      <div class="price-breakdown" id="price-breakdown">
+        <div class="row"><span>Base fare</span><span id="pb-base">₹0</span></div>
+        <div class="row"><span>Taxes & fees</span><span id="pb-tax">₹0</span></div>
+        <div class="row total"><span>Total</span><span id="pb-total">₹0</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-confirm" onclick="submitBooking()">Confirm Booking</button>
+        <button class="btn-cancel" onclick="showPage('home')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-confirmation">
+  <div class="confirm-wrap">
+    <div class="confirm-card">
+      <div class="confirm-anim">✅</div>
+      <h2>Booking Confirmed!</h2>
+      <p class="confirm-sub">Searching for nearby drivers...</p>
+      <div class="confirm-details" id="conf-details"></div>
+      <div class="searching-driver">
+        <div class="spinner"></div>
+        <span>Finding driver nearby — this usually takes 30 seconds</span>
+      </div>
+      <div class="btn-row" style="max-width: 400px; margin: 18px auto 0;">
+        <button class="btn-confirm" onclick="showPage('home')">Book Another</button>
+        <button class="btn-cancel" onclick="showPage('history')">My Rides</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-history">
+  <div class="history-wrap">
+    <div class="section-title" style="margin-bottom:14px;">My Ride History</div>
+    <div class="history-tabs">
+      <button class="history-tab active" onclick="switchTab(this,'upcoming')">Upcoming</button>
+      <button class="history-tab" onclick="switchTab(this,'completed')">Completed</button>
+      <button class="history-tab" onclick="switchTab(this,'cancelled')">Cancelled</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<div class="page" id="page-driver">
+  <div class="driver-wrap">
+    <div class="section-title">Driver Dashboard</div>
+    <div class="driver-stats">
+      <div class="driver-stat-card">
+        <div class="stat-num">12</div>
+        <div class="stat-lbl">Today's rides</div>
+      </div>
+      <div class="driver-stat-card">
+        <div class="stat-num">₹4,250</div>
+        <div class="stat-lbl">Today's earnings</div>
+      </div>
+      <div class="driver-stat-card">
+        <div class="stat-num">4.9</div>
+        <div class="stat-lbl">Your rating</div>
+      </div>
+    </div>
+    <div class="driver-section-title"><span class="live-dot"></span> Live Ride Requests</div>
+    <div id="driver-requests"></div>
+    <div class="driver-section-title"><span style="color:var(--success);">✓</span> My Active Rides</div>
+    <div id="driver-assigned"></div>
+  </div>
+</div>
+
+<div class="page" id="page-student">
+  <div class="student-section">
+    <div class="student-banner">
+      <h3>🎓 Student Department</h3>
+      <p>Special fares for students — Ujjain ↔ Omkareshwar</p>
+      <div class="student-packs">
+        <div class="student-pack">
+          <div class="pack-icon">🎫</div>
+          <div class="pack-name">Student Outstation</div>
+          <div class="pack-desc">One way • Show student ID at pickup</div>
+          <div class="pack-price">₹999 <span class="pack-old">₹1,200</span></div>
+          <button class="btn-pack" onclick="selectStudentCab(1)">Book Now</button>
+        </div>
+        <div class="student-pack">
+          <div class="pack-icon">💫</div>
+          <div class="pack-name">Student Round Trip</div>
+          <div class="pack-desc">Both ways included • Save 25%</div>
+          <div class="pack-price">₹1,799 <span class="pack-old">₹2,400</span></div>
+          <button class="btn-pack" onclick="selectStudentCab(2)">Book Now</button>
+        </div>
+        <div class="student-pack">
+          <div class="pack-icon">👥</div>
+          <div class="pack-name">Group Travel</div>
+          <div class="pack-desc">4–6 students • Innova Crysta</div>
+          <div class="pack-price">₹400<span style="font-size:0.7rem;opacity:0.7;">/person</span></div>
+          <button class="btn-pack" onclick="selectStudentCab(3)">Book Now</button>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,0.1);border:1px dashed rgba(255,255,255,0.3);border-radius:10px;padding:10px 14px;margin-top:16px;font-size:0.8rem;text-align:center;position:relative;">
+        💡 Use student email (.edu) at signup for auto-discount on all rides
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentRole = 'user', suRole = 'user', selectedCabId = null, selectedCabName = '', selectedCabPrice = 0, currentUser = null;
+
+const cabData = {
+  1: { name: 'Swift Dzire', price: 1200, emoji: '🚗', type: 'Sedan • 4 seats • AC', rating: '4.8', rides: '2.1K' },
+  3: { name: 'Maruti Suzuki Ertiga', price: 1500, emoji: '🚐', type: 'MUV • 6 seats • AC', rating: '4.7', rides: '1.8K' },
+  2: { name: 'Toyota Innova Crysta', price: 1800, emoji: '🚙', type: 'SUV • 7 seats • AC', rating: '4.9', rides: '3.2K' },
+  4: { name: 'Hyundai Creta', price: 2000, emoji: '🚕', type: 'SUV • 5 seats • Luxury', rating: '4.9', rides: '1.5K' }
+};
+
+function toggleTheme() {
+  var body = document.body;
+  var isDark = body.getAttribute('data-theme') === 'dark';
+  body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.querySelector('.theme-btn').textContent = isDark ? '🌙' : '☀️';
+}
+
+function toggleNotif() {
+  var panel = document.getElementById('notif-panel');
+  panel.classList.toggle('show');
+  if (panel.classList.contains('show')) loadNotifs();
+}
+
+function loadNotifs() {
+  var notifs = [
+    { title: 'Driver assigned for your ride', time: '2 min ago', unread: true },
+    { title: 'Ride completed — Ujjain → Omkareshwar', time: '1 hour ago', unread: false },
+    { title: 'Student discount activated', time: 'Yesterday', unread: false }
+  ];
+  document.getElementById('notif-list').innerHTML = notifs.map(function(n) {
+    return '<div class="notif-item ' + (n.unread ? 'unread' : '') + '"><div class="n-title">' + n.title + '</div><div class="n-time">' + n.time + '</div></div>';
+  }).join('');
+}
+
+function clearNotifs() {
+  document.getElementById('notif-dot').style.display = 'none';
+  document.getElementById('notif-list').innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-secondary);font-size:0.85rem;">No notifications</div>';
+}
+
+function setRole(r) {
+  currentRole = r;
+  document.getElementById('rt-user').classList.toggle('active', r === 'user');
+  document.getElementById('rt-driver').classList.toggle('active', r === 'driver');
+}
+
+function setSuRole(r) {
+  suRole = r;
+  document.getElementById('su-rt-user').classList.toggle('active', r === 'user');
+  document.getElementById('su-rt-driver').classList.toggle('active', r === 'driver');
+  document.getElementById('driver-fields').style.display = r === 'driver' ? 'block' : 'none';
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-center a').forEach(function(a) { a.classList.remove('active'); });
+  if (name === 'home') document.querySelectorAll('.nav-center a')[0] && document.querySelectorAll('.nav-center a')[0].classList.add('active');
+  if (name === 'student') document.querySelectorAll('.nav-center a')[1] && document.querySelectorAll('.nav-center a')[1].classList.add('active');
+  if (name === 'history') { document.querySelectorAll('.nav-center a')[2] && document.querySelectorAll('.nav-center a')[2].classList.add('active'); loadHistory(); }
+  if (name === 'driver') loadDriverDashboard();
+}
+
+function doLogin() {
+  var email = document.getElementById('login-email').value.trim();
+  var password = document.getElementById('login-password').value;
+  var valid = true;
+  if (!email || email.indexOf('@') === -1) { document.getElementById('err-login-email').style.display = 'block'; valid = false; }
+  else document.getElementById('err-login-email').style.display = 'none';
+  if (!password) { document.getElementById('err-login-password').style.display = 'block'; valid = false; }
+  else document.getElementById('err-login-password').style.display = 'none';
+  if (!valid) { alert('Validation failed. Check email/password.'); return; }
+  currentUser = { name: email.split('@')[0], email: email, role: currentRole };
+  document.getElementById('navbar').style.display = 'flex';
+  document.getElementById('nav-user').style.display = 'flex';
+  document.getElementById('nav-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('notif-dot').style.display = 'block';
+  var targetPage = currentRole === 'driver' ? 'driver' : 'home';
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-' + targetPage).classList.add('active');
+}
+
+function doSignup() {
+  var name = document.getElementById('su-name').value.trim();
+  var email = document.getElementById('su-email').value.trim();
+  var phone = document.getElementById('su-phone').value.trim();
+  var password = document.getElementById('su-password').value;
+  var role = suRole;
+  if (!name || !email || !phone || !password) { alert('Please fill all fields'); return; }
+  if (password.length < 6) { alert('Password must be at least 6 characters'); return; }
+  if (role === 'driver') {
+    if (!document.getElementById('su-license').value.trim() || !document.getElementById('su-vehicle').value.trim()) { alert('Fill license & vehicle number'); return; }
+  }
+  currentUser = { name: name, email: email, role: role };
+  document.getElementById('navbar').style.display = 'flex';
+  document.getElementById('nav-user').style.display = 'flex';
+  document.getElementById('nav-avatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('notif-dot').style.display = 'block';
+  var targetPage = role === 'driver' ? 'driver' : 'home';
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-' + targetPage).classList.add('active');
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('navbar').style.display = 'none';
+  document.getElementById('nav-user').style.display = 'none';
+  document.getElementById('notif-dot').style.display = 'none';
+  showPage('login');
+}
+
+function selectCab(id) {
+  selectedCabId = id;
+  if (id === 0) {
+    selectedCabName = 'Local Ride — Ujjain';
+    selectedCabPrice = 0;
+    document.getElementById('sc-emoji').textContent = '📍';
+    document.getElementById('sc-name').textContent = 'Local Ride — Ujjain';
+    document.getElementById('sc-type').textContent = 'Within city';
+    document.getElementById('sc-price').textContent = 'Calculated';
+    document.getElementById('b-type').value = 'local';
+  } else {
+    var c = cabData[id];
+    selectedCabName = c.name;
+    selectedCabPrice = c.price;
+    document.getElementById('sc-emoji').textContent = c.emoji;
+    document.getElementById('sc-name').textContent = c.name;
+    document.getElementById('sc-type').textContent = c.type;
+    document.getElementById('sc-price').textContent = '₹' + c.price.toLocaleString();
+    document.getElementById('b-type').value = 'outstation';
+  }
+  updatePriceBreakdown();
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-booking').classList.add('active');
+}
+
+function selectStudentCab(packId) {
+  if (!currentUser) { alert('Please login first'); document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); }); document.getElementById('page-login').classList.add('active'); return; }
+  if (packId === 1) { selectedCabId = 1; selectedCabName = 'Swift Dzire — Student'; selectedCabPrice = 999; }
+  else if (packId === 2) { selectedCabId = 2; selectedCabName = 'Innova — Student Round Trip'; selectedCabPrice = 1799; }
+  else { selectedCabName = 'Innova — Student Group'; selectedCabPrice = 400; }
+  document.getElementById('sc-emoji').textContent = '🎓';
+  document.getElementById('sc-name').textContent = selectedCabName;
+  document.getElementById('sc-type').textContent = 'Student Package';
+  document.getElementById('sc-price').textContent = '₹' + selectedCabPrice.toLocaleString();
+  document.getElementById('b-type').value = 'outstation';
+  updatePriceBreakdown();
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-booking').classList.add('active');
+}
+
+function updatePriceBreakdown() {
+  var base = selectedCabPrice || 0;
+  var tax = Math.round(base * 0.05);
+  var total = base + tax;
+  document.getElementById('pb-base').textContent = '₹' + base.toLocaleString();
+  document.getElementById('pb-tax').textContent = '₹' + tax.toLocaleString();
+  document.getElementById('pb-total').textContent = '₹' + total.toLocaleString();
+}
+
+function submitBooking() {
+  var pickup = document.getElementById('b-pickup').value.trim();
+  var drop = document.getElementById('b-drop').value.trim();
+  var type = document.getElementById('b-type').value;
+  var date = document.getElementById('b-date').value;
+  if (!pickup || !drop || !date) { alert('Please fill pickup, drop and date'); return; }
+  var price = selectedCabPrice > 0 ? selectedCabPrice : Math.floor(Math.random() * 500) + 300;
+  var tax = Math.round(price * 0.05);
+  var dateStr = new Date(date).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  document.getElementById('conf-details').innerHTML = '<div class="cd-row"><span class="cd-label">Cab</span><span class="cd-value">' + selectedCabName + '</span></div><div class="cd-row"><span class="cd-label">Pickup</span><span class="cd-value">' + pickup + '</span></div><div class="cd-row"><span class="cd-label">Drop</span><span class="cd-value">' + drop + '</span></div><div class="cd-row"><span class="cd-label">Type</span><span class="cd-value">' + (type === 'outstation' ? 'Outstation' : 'Local') + '</span></div><div class="cd-row"><span class="cd-label">Date</span><span class="cd-value">' + dateStr + '</span></div><div class="cd-row"><span class="cd-label">Base fare</span><span class="cd-value">₹' + price.toLocaleString() + '</span></div><div class="cd-row"><span class="cd-label">Taxes</span><span class="cd-value">₹' + tax + '</span></div><div class="cd-row total"><span>Total</span><span style="color:var(--primary);">₹' + (price + tax).toLocaleString() + '</span></div><div class="cd-row"><span class="cd-label">Status</span><span class="status-badge status-pending" style="padding:4px 10px;border-radius:12px;font-size:0.75rem;font-weight:600;background:#fef3c7;color:#92400e;">Finding driver...</span></div>';
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-confirmation').classList.add('active');
+}
+
+function switchTab(el, tab) {
+  document.querySelectorAll('.history-tab').forEach(function(t) { t.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  var filters = { upcoming: 'pending', completed: 'completed', cancelled: 'cancelled' };
+  var status = filters[tab] || tab;
+  var demo = {
+    upcoming: [
+      { icon: '🕐', route: 'Ujjain Palace → Ram Ghat', type: 'Local', date: 'Nov 29, 2026 · 9:00 AM', price: 200, status: 'pending' },
+      { icon: '🚗', route: 'Ujjain Railway Stn → Omkareshwar', type: 'Outstation', date: 'Dec 1, 2026 · 8:00 AM', price: 1200, status: 'pending' }
+    ],
+    completed: [
+      { icon: '✅', route: 'Ujjain Railway Stn → Omkareshwar Temple', type: 'Outstation', date: 'Nov 25 · 10:00 AM', price: 1200, status: 'completed' },
+      { icon: '✅', route: 'Ujjain Bus Stand → Ujjain Airport', type: 'Local', date: 'Nov 28 · 2:00 PM', price: 350, status: 'completed' }
+    ],
+    cancelled: [
+      { icon: '❌', route: 'Ujjain → Indore', type: 'Outstation', date: 'Nov 20 · 11:00 AM', price: 0, status: 'cancelled' }
+    ]
+  };
+  var items = demo[tab] || [];
+  document.getElementById('history-list').innerHTML = items.map(function(b) {
+    return '<div class="history-item"><div class="h-left"><div class="h-icon">' + b.icon + '</div><div><div class="h-route">' + b.route + '</div><div class="h-meta">' + b.type + ' • ' + b.date + '</div></div></div><div class="h-right"><div class="h-price">' + (b.price > 0 ? '₹' + b.price.toLocaleString() : '—') + '</div></div></div>';
+  }).join('') || '<p style="text-align:center;color:var(--text-secondary);padding:30px;">No rides found</p>';
+}
+
+function loadHistory() { switchTab(null, 'upcoming'); }
+
+function loadDriverDashboard() {
+  var reqs = [
+    { id: 101, pickup: 'Ujjain Railway Station', drop: 'Omkareshwar Temple', cab: 'Swift Dzire', price: 1200, user: 'Rahul Sharma', time: '2 min ago', dist: '58 km' },
+    { id: 102, pickup: 'Ujjain Bus Stand', drop: 'Ujjain Airport', cab: 'Ertiga', price: 500, user: 'Priya Singh', time: '5 min ago', dist: '22 km' }
+  ];
+  document.getElementById('driver-requests').innerHTML = reqs.map(function(r) {
+    return '<div class="request-card new-request"><div class="r-top"><div class="r-route">' + r.pickup + ' → ' + r.drop + '</div><div class="r-fare">₹' + r.price + '</div></div><div class="r-meta">Cab: ' + r.cab + ' • Distance: ' + r.dist + '</div><div class="r-meta">Passenger: ' + r.user + ' • ' + r.time + '</div><div class="r-timer">⏱ Auto-expires in 4:32</div><div style="display:flex;gap:8px;"><button class="btn-accept" onclick="acceptReq(' + r.id + ')">✓ Accept — ₹' + r.price + '</button><button class="btn-decline" onclick="declineReq(' + r.id + ')">Decline</button></div></div>';
+  }).join('');
+  document.getElementById('driver-assigned').innerHTML = '<p style="color:var(--text-secondary);font-size:0.85rem;padding:10px 0;">No active rides yet. Accept a request above to start earning.</p>';
+}
+
+function acceptReq(id) { alert('Ride #' + id + ' accepted! Passenger notified.'); loadDriverDashboard(); }
+function declineReq(id) { alert('Ride #' + id + ' declined.'); loadDriverDashboard(); }
+
+showPage('login');
+</script>
+</body>
+</html>
